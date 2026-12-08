@@ -1,0 +1,182 @@
+{
+ "measured_at": "2026-12-06T16:55:49.329904+00:00",
+ "machine": {
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "processor": "x86_64"
+ },
+ "settings": {
+  "repetitions": 5,
+  "background_flows": 5000,
+  "scanners": 10,
+  "intel": "mock (live disabled)",
+  "neo4j": "as configured (degraded mode if unreachable)",
+  "chroma": "embedded, hashing embeddings",
+  "path": "in-process API (TestClient): includes request handling, excludes network"
+ },
+ "runs": [
+  {
+   "packets": 20600,
+   "events": 5300,
+   "alerts": 10,
+   "collection_s": 7.666,
+   "workflow_s": 1.715,
+   "end_to_end_s": 9.381,
+   "decisions": [
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1"
+   ]
+  },
+  {
+   "packets": 20600,
+   "events": 5300,
+   "alerts": 10,
+   "collection_s": 7.511,
+   "workflow_s": 1.62,
+   "end_to_end_s": 9.131,
+   "decisions": [
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1"
+   ]
+  },
+  {
+   "packets": 20600,
+   "events": 5300,
+   "alerts": 10,
+   "collection_s": 8.074,
+   "workflow_s": 1.493,
+   "end_to_end_s": 9.567,
+   "decisions": [
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1"
+   ]
+  },
+  {
+   "packets": 20600,
+   "events": 5300,
+   "alerts": 10,
+   "collection_s": 7.806,
+   "workflow_s": 1.662,
+   "end_to_end_s": 9.469,
+   "decisions": [
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1"
+   ]
+  },
+  {
+   "packets": 20600,
+   "events": 5300,
+   "alerts": 10,
+   "collection_s": 8.405,
+   "workflow_s": 1.865,
+   "end_to_end_s": 10.27,
+   "decisions": [
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1",
+    "R1"
+   ]
+  }
+ ],
+ "per_agent_ms": {
+  "decision": {
+   "n": 50,
+   "p50": 9.0,
+   "p95": 12.5,
+   "max": 14.0
+  },
+  "report_generation": {
+   "n": 50,
+   "p50": 11.0,
+   "p95": 16.0,
+   "max": 19.0
+  },
+  "response": {
+   "n": 50,
+   "p50": 7.0,
+   "p95": 9.0,
+   "max": 13.0
+  },
+  "threat_analysis": {
+   "n": 50,
+   "p50": 53.0,
+   "p95": 66.1,
+   "max": 163.0
+  },
+  "threat_detection": {
+   "n": 5,
+   "p50": 439.0,
+   "p95": 470.2,
+   "max": 474.0
+  },
+  "trust_evaluation": {
+   "n": 50,
+   "p50": 16.0,
+   "p95": 22.1,
+   "max": 31.0
+  }
+ },
+ "end_to_end_s": {
+  "n": 5,
+  "p50": 9.5,
+  "p95": 10.1,
+  "max": 10.3
+ },
+ "collection_s": {
+  "n": 5,
+  "p50": 7.8,
+  "p95": 8.3,
+  "max": 8.4
+ },
+ "workflow_s": {
+  "n": 5,
+  "p50": 1.7,
+  "p95": 1.8,
+  "max": 1.9
+ },
+ "throughput": {
+  "events_per_second_collection": 671.5,
+  "events_per_second_end_to_end": 554.2
+ },
+ "peak_memory_mb": {
+  "api_process": 502.8
+ }
+}

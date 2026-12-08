@@ -1,0 +1,17 @@
+# Never send secrets, local data or build output into an image.
+.env
+.env.*
+!.env.example
+data/
+backups/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+datasets/raw/
+datasets/processed/
+.vscode/
+.idea/
+*.zip

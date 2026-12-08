@@ -1,0 +1,73 @@
+{
+  "events": [
+    {
+      "timestamp": "2026-11-30T10:00:20+00:00",
+      "event_type": "auth_failure",
+      "source_ip": "198.51.100.23",
+      "destination_ip": "10.0.0.22",
+      "destination_port": 22,
+      "protocol": "tcp",
+      "metadata": {
+        "service": "ssh",
+        "username": "root"
+      }
+    },
+    {
+      "timestamp": "2026-11-30T10:00:22+00:00",
+      "event_type": "auth_failure",
+      "source_ip": "198.51.100.23",
+      "destination_ip": "10.0.0.22",
+      "destination_port": 22,
+      "protocol": "tcp",
+      "metadata": {
+        "service": "ssh",
+        "username": "root"
+      }
+    },
+    {
+      "timestamp": "2026-11-30T10:00:24+00:00",
+      "event_type": "auth_failure",
+      "source_ip": "198.51.100.23",
+      "destination_ip": "10.0.0.22",
+      "destination_port": 22,
+      "protocol": "tcp",
+      "metadata": {
+        "service": "ssh",
+        "username": "root"
+      }
+    },
+    {
+      "timestamp": "2026-11-30T10:00:26+00:00",
+      "event_type": "auth_failure",
+      "source_ip": "198.51.100.23",
+      "destination_ip": "10.0.0.22",
+      "destination_port": 22,
+      "protocol": "tcp",
+      "metadata": {
+        "service": "ssh",
+        "username": "root"
+      }
+    },
+    {
+      "timestamp": "2026-11-30T10:00:28+00:00",
+      "event_type": "auth_failure",
+      "source_ip": "198.51.100.23",
+      "destination_ip": "10.0.0.22",
+      "destination_port": 22,
+      "protocol": "tcp",
+      "metadata": {
+        "service": "ssh",
+        "username": "root"
+      }
+    },
+    {
+      "event_type": "auth_success",
+      "source_ip": "10.0.0.8",
+      "destination_ip": "10.0.0.22",
+      "metadata": {
+        "service": "ssh",
+        "note": "no timestamp in source"
+      }
+    }
+  ]
+}

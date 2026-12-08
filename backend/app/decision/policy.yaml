@@ -1,0 +1,18 @@
+# Decision policy (design: "Decision policy and response safety"). Rules are checked from the
+# top; the first match wins. Safety rules come first. The last rule must match everything.
+# A stored version never changes: edit the rules AND policy_version together.
+policy_version: "1.0.0"
+rules:
+  - {id: R0, when: {pipeline_complete: false}, action: investigate}
+  - {id: R1, when: {coverage_lt: 0.6}, action: investigate}
+  - {id: R2, when: {severity: critical, trust_lt: 50}, action: investigate}
+  - {id: R3, when: {flag: conflict}, action: investigate,
+     escalate_if_severity_in: [high, critical]}
+  - {id: R4, when: {trust_lt: 25}, action: deprioritize_pending_review}
+  - {id: R5, when: {severity: critical, trust_gte: 75, category: malware,
+     internal_host_involved: true}, action: recommend_isolation}
+  - {id: R6, when: {severity_in: [high, critical], trust_gte: 75,
+     source_external: true}, action: recommend_block}
+  - {id: R7, when: {severity_in: [high, critical], trust_gte: 50}, action: escalate}
+  - {id: R8, when: {severity_in: [low, medium], trust_gte: 50}, action: warn}
+  - {id: R9, when: {}, action: investigate}

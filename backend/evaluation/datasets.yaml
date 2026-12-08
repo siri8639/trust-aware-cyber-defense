@@ -1,0 +1,18 @@
+# Dataset manifest (design: "Datasets"). Pin the exact files by SHA-256 after you download them:
+#   python -m evaluation.experiment hash <files...>   prints the lines to paste under "files".
+# When "files" lists a name, the experiment refuses a file with that name whose hash differs.
+# An empty "files" mapping runs, but the result is marked "dataset not pinned".
+cicids2017_distrinet:
+  description: CICIDS2017 with the corrected DistriNet labelling (Engelen et al., CNS 2022)
+  source: https://intrusion-detection.distrinet-research.be/CNS2022/
+  original: https://www.unb.ca/cic/datasets/ids-2017.html
+  licence: academic use with citation (see the source pages)
+  files: {}
+unsw_nb15:
+  description: UNSW-NB15 (optional secondary dataset; generalisation check only)
+  source: https://research.unsw.edu.au/projects/unsw-nb15-data-set
+  licence: free for academic use with citation
+  files: {}
+synthetic:
+  description: SYNTHETIC flows from evaluation/synthetic.py. Pipeline check only; never a result.
+  files: {}

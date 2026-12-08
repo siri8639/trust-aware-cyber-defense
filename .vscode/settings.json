@@ -1,0 +1,13 @@
+{
+  // Windows path. On macOS or Linux use "${workspaceFolder}/backend/.venv/bin/python".
+  "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/Scripts/python.exe",
+  "python.testing.pytestEnabled": true,
+  "python.testing.cwd": "${workspaceFolder}/backend",
+  "python.testing.pytestArgs": ["tests"],
+  "python.envFile": "${workspaceFolder}/.env",
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true
+  },
+  "typescript.tsdk": "frontend/node_modules/typescript/lib"
+}

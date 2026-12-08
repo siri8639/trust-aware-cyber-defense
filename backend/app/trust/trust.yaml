@@ -1,0 +1,50 @@
+# Trust engine settings (design: "Trust scoring methodology").
+#
+# The weight set is versioned. Once an evaluation has used a version, that version's
+# weights can never change: edit the values AND the version together. The backend
+# refuses to start when the weights are invalid (negative, not numbers, or not summing
+# to 1 within 1e-6). Every value is PROVISIONAL until Phase 6 calibrates it.
+
+version: "2026.12-1"
+
+weights:
+  source_reliability: 0.15
+  detection_confidence: 0.20
+  historical_detector_precision: 0.15
+  source_reputation: 0.15
+  agent_consensus: 0.15
+  evidence_quality: 0.10
+  information_freshness: 0.10
+
+# Source reliability prior per sensor class, keyed "<detector>/<data source>".
+# A combination that is not listed gets no value and the unknown-source flag.
+source_reliability:
+  "suricata/suricata": 0.75        # Suricata signature
+  "rule_engine/zeek": 0.80         # custom rule over Zeek logs (design example: 0.80)
+  "rule_engine/pcap": 0.80         # custom rule over PCAP flows
+  "rule_engine/suricata": 0.75     # custom rule over Suricata http/flow records
+  "ml_classifier/pcap": 0.65       # ML model over PCAP flows
+  "ml_classifier/zeek": 0.65       # ML model over Zeek conn records
+
+historical_precision:
+  min_verified_outcomes: 10        # null below this (design)
+
+evidence_quality:
+  completeness: 0.5
+  observations: 0.3
+  raw_retained: 0.2
+  required_fields: [timestamp, source_ip, destination_ip, destination_port, protocol]
+
+freshness:
+  event_half_life_hours: 1
+  intel_half_life_hours: 168       # 7 days
+
+bands:                              # lower bounds, checked from the top
+  high: 75
+  medium: 50
+  low: 25
+
+thresholds:
+  insufficient_coverage: 0.6       # coverage below this: insufficient-evidence flag
+  low_detection_confidence: 0.5
+  unreliable_source: 0.4

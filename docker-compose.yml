@@ -1,0 +1,116 @@
+# Two ways to run (see README.md):
+#
+#   Local development (backend and frontend on your machine, databases in Docker):
+#     docker compose up -d                      start PostgreSQL, Neo4j and ChromaDB only
+#
+#   Everything in Docker (the "app" profile adds the backend and frontend containers):
+#     docker compose --profile app up -d --build
+#     then open http://localhost:8080
+#
+#   docker compose ps             status
+#   docker compose down           stop (data is kept in named volumes)
+#
+# All ports bind to 127.0.0.1 only, so nothing is exposed to the network.
+
+name: tacd
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  neo4j:
+    # Community edition. Override with NEO4J_IMAGE in .env if this tag cannot be pulled.
+    image: ${NEO4J_IMAGE:-neo4j:2026.10.0}
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD}
+      # Memory caps keep the whole stack within roughly 3-4 GB of RAM.
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512m
+    ports:
+      - "127.0.0.1:${NEO4J_HTTP_PORT:-7474}:7474"
+      - "127.0.0.1:${NEO4J_BOLT_PORT:-7687}:7687"
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_PASSWORD}\" 'RETURN 1' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 40s
+
+  chroma:
+    # Server version matches the Python client pinned in backend/requirements.txt.
+    image: ${CHROMA_IMAGE:-chromadb/chroma:1.5.9}
+    restart: unless-stopped
+    environment:
+      ANONYMIZED_TELEMETRY: "FALSE"
+    ports:
+      - "127.0.0.1:${CHROMA_PORT:-8100}:8000"
+    volumes:
+      - chroma_data:/data
+    # No container healthcheck: the image's shell tools vary by version.
+    # The backend's /api/v1/system/health endpoint checks Chroma directly.
+
+  backend:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Inside the compose network the data stores are reached by service name.
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      NEO4J_URI: bolt://neo4j:7687
+      CHROMA_MODE: http
+      CHROMA_HOST: chroma
+      CHROMA_PORT: "8000"
+      CORS_ORIGINS: http://localhost:${FRONTEND_PORT:-8080}
+    volumes:
+      - app_data:/app/data
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      neo4j:
+        condition: service_started
+      chroma:
+        condition: service_started
+
+  frontend:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:8080"
+    depends_on:
+      - backend
+
+volumes:
+  app_data:
+  postgres_data:
+  neo4j_data:
+  neo4j_logs:
+  chroma_data:

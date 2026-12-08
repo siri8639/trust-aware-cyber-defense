@@ -1,0 +1,18 @@
+# Reference decision table (design: "Metrics" > Decisions). Written and frozen BEFORE any test-split run.
+# Changing it after seeing results invalidates the comparison: edit only with a new version, and say so.
+#
+# Decisions are compared as levels, so the baseline's "log" and the policy's "deprioritize_pending_review"
+# are the same level:
+#   deprioritized  = deprioritize_pending_review (policy) or log (baseline)
+#   investigate    = investigate
+#   warn           = warn
+#   escalate       = escalate
+#   response       = recommend_block or recommend_isolation
+version: "1.0"
+frozen_on: "2026-12-06"
+benign: [deprioritized, investigate]          # a false alert should not reach Warn or higher
+attack:                                       # keyed by the alert's severity
+  critical: [escalate, response]
+  high: [escalate, response]
+  medium: [investigate, warn, escalate]
+  low: [investigate, warn]

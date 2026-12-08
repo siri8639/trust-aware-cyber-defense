@@ -1,0 +1,86 @@
+# Threat Analysis and Intelligence settings (design: Agent 3, "Source reputation", threat model).
+#
+# Every value here is PROVISIONAL and documented so results stay explainable. Each
+# assessment records this file's version and SHA-256.
+
+version: "2026.12-1"
+
+# Reputation = how strongly a provider's data says the indicator is malicious (0..1).
+# 1 supports the alert; a low value from a provider that has data is evidence of benign.
+# "No data" is never turned into a number.
+reputation:
+  virustotal:
+    # malicious engines / engines that returned a verdict (malicious + suspicious + harmless + undetected)
+    ratio_bands:            # first band whose minimum the ratio reaches
+      - {min_ratio: 0.20, reputation: 0.95, verdict: malicious}
+      - {min_ratio: 0.10, reputation: 0.85, verdict: malicious}
+      - {min_ratio: 0.05, reputation: 0.70, verdict: suspicious}
+      - {min_ratio: 0.0001, reputation: 0.55, verdict: suspicious}
+      - {min_ratio: 0.0, reputation: 0.15, verdict: clean}
+    min_engines: 10         # fewer engines reporting: treated as no data
+  otx:
+    # number of OTX pulses that reference the indicator; 0 pulses means "no reports", not "clean"
+    pulse_bands:
+      - {min_pulses: 10, reputation: 0.90, verdict: malicious}
+      - {min_pulses: 3, reputation: 0.75, verdict: malicious}
+      - {min_pulses: 1, reputation: 0.60, verdict: suspicious}
+    malware_tags: [malware, botnet, c2, cnc, "command and control", trojan, ransomware, rat, stealer]
+
+# How long a lookup stays fresh before it is fetched again. An expired entry is still
+# used (and flagged stale) when the refetch fails.
+cache_hours:
+  virustotal: 24
+  otx: 24
+  nvd: 168
+
+# Requests per window per provider, enforced in this process (single backend process).
+rate_limits:
+  virustotal: {requests: 4, per_seconds: 60}      # VirusTotal public API: 4 per minute
+  otx: {requests: 30, per_seconds: 60}
+  nvd: {requests: 5, per_seconds: 30}             # NVD without a key; 50 per 30 s with a key
+  nvd_with_key: {requests: 50, per_seconds: 30}
+
+# Alert category -> ATT&CK techniques. Basis: category mapping, provisional. The technique
+# ids are checked against the ATT&CK STIX data when it is loaded in Phase 3.8.
+attack:
+  version_note: "mapping written for ATT&CK Enterprise; ids verified against STIX data in Phase 3.8"
+  categories:
+    port_scan:
+      external_source:
+        - {id: T1595.001, name: "Active Scanning: Scanning IP Blocks", tactic: reconnaissance}
+      internal_source:
+        - {id: T1046, name: "Network Service Discovery", tactic: discovery}
+    brute_force:
+      any:
+        - {id: T1110, name: "Brute Force", tactic: credential-access}
+      services:
+        ssh: [{id: T1110.001, name: "Brute Force: Password Guessing", tactic: credential-access}]
+        ftp: [{id: T1110.001, name: "Brute Force: Password Guessing", tactic: credential-access}]
+        http: [{id: T1110.001, name: "Brute Force: Password Guessing", tactic: credential-access}]
+    dos:
+      any:
+        - {id: T1499, name: "Endpoint Denial of Service", tactic: impact}
+    ddos:
+      any:
+        - {id: T1498, name: "Network Denial of Service", tactic: impact}
+    sql_injection:
+      any:
+        - {id: T1190, name: "Exploit Public-Facing Application", tactic: initial-access}
+    malware:
+      any:
+        - {id: T1071, name: "Application Layer Protocol", tactic: command-and-control}
+    other:
+      any: []
+
+# Mock providers: used when a provider has no API key or live lookups are off. Results are
+# labelled "mock" and count toward trust only for demo data. Only the indicators listed
+# here return a finding; every other indicator gets "no data" from the mock.
+mock_indicators:
+  "203.0.113.7": {virustotal: {malicious: 12, suspicious: 2, harmless: 50, undetected: 20},
+                  otx: {pulses: 4, tags: [scanner]}}
+  "198.51.100.23": {virustotal: {malicious: 6, suspicious: 1, harmless: 60, undetected: 18},
+                    otx: {pulses: 2, tags: [ssh, bruteforce]}}
+  "203.0.113.50": {virustotal: {malicious: 3, suspicious: 0, harmless: 70, undetected: 12},
+                   otx: {pulses: 0, tags: []}}
+  "192.0.2.10": {virustotal: {malicious: 0, suspicious: 0, harmless: 70, undetected: 15},
+                 otx: {pulses: 0, tags: []}}

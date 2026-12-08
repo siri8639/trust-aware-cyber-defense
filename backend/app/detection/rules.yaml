@@ -1,0 +1,105 @@
+# Threat Detection rule file (design: "Detection confidence, severity and trust").
+#
+# Every number here is PROVISIONAL: a starting value from the Phase 1 design, to be
+# tuned on the validation split in Phase 6. Each alert records the rule id, the rule
+# version and this file's version, so old alerts stay explainable after edits.
+# Change a rule's `version` whenever you change its threshold, window or parameters.
+
+version: "2026.12-1"
+
+# Detection confidence for windowed rules: DC = c0 + (1 - c0) * (1 - 2^(-(r - 1) / h)), r = x / threshold.
+confidence:
+  c0: 0.5
+  h: 1.0
+  provisional: true
+
+rules:
+  port_scan:
+    version: "1"
+    category: port_scan
+    measurement: distinct destination ports from one source to one host
+    window_seconds: 60
+    threshold: 20
+
+  brute_force:
+    version: "1"
+    category: brute_force
+    measurement: failed logins from one source to one service
+    window_seconds: 300
+    threshold: 10
+    # Where failed logins come from. PCAP flows carry no login outcome, so they cannot feed this rule.
+    failure_event_types: [auth_failure, auth.failure, login_failure, login.failure, authentication_failure]
+    success_event_types: [auth_success, auth.success, login_success, login.success, authentication_success]
+    # Zeek http / Suricata http responses with these status codes on these paths count as failed web logins.
+    web_failure_status: [401, 403]
+    web_login_paths: [login, signin, sign-in, logon, auth, wp-login, admin]
+
+  dos:
+    version: "1"
+    category: dos
+    measurement: connections or requests from one source to one service
+    window_seconds: 10
+    threshold: 500
+
+  ddos:
+    version: "1"
+    category: ddos
+    measurement: distinct sources each exceeding the per-source rate to one service
+    window_seconds: 10
+    threshold: 50
+    # Not given in the design: a source counts toward DDoS when it opens at least this many
+    # connections to the service inside the window. Provisional; review it.
+    per_source_threshold: 20
+
+signatures:
+  sql_injection_uri:
+    version: "1"
+    category: sql_injection
+    # Match or no match: no ratio to scale, so a provisional prior is used (design: 0.6).
+    prior: 0.6
+    # Case-insensitive regular expressions, applied to the URL-decoded request URI.
+    patterns:
+      - "union(\\s|/\\*.*?\\*/)+(all(\\s|/\\*.*?\\*/)+)?select"
+      - "'\\s*or\\s*'?\\d+'?\\s*=\\s*'?\\d+"
+      - "'\\s*or\\s*'[^']*'\\s*=\\s*'"
+      - ";\\s*(drop|delete|insert|update)\\s+"
+      - "\\b(sleep|benchmark|pg_sleep)\\s*\\("
+      - "\\bwaitfor\\s+delay\\b"
+      - "information_schema"
+      - "'\\s*(--|;)\\s*$"
+
+suricata:
+  version: "1"
+  # Suricata priority (EVE `alert.severity`) -> detection confidence. Priority ranks importance;
+  # it is not a probability that the alert is correct. Replaced by measured precision in Phase 6.
+  priority_confidence: {1: 0.9, 2: 0.7, 3: 0.5}
+  # First match wins: a signature or category containing the text (case-insensitive) maps to the category.
+  category_map:
+    - {match: "sql injection", category: sql_injection}
+    - {match: "ddos", category: ddos}
+    - {match: "denial of service", category: dos}
+    - {match: " dos ", category: dos}
+    - {match: "scan", category: port_scan}
+    - {match: "brute", category: brute_force}
+    - {match: "login attempt", category: brute_force}
+    - {match: "trojan", category: malware}
+    - {match: "malware", category: malware}
+    - {match: "command and control", category: malware}
+    - {match: "cnc", category: malware}
+    - {match: "botnet", category: malware}
+  default_category: other
+
+severity:
+  # Base severity per category (design: provisional, needs your review). "other" is not in the design.
+  base:
+    port_scan: low
+    brute_force: medium
+    dos: medium
+    ddos: high
+    sql_injection: high
+    malware: high
+    other: medium
+  # Raises severity one level each, up to critical. Intel-based escalation is added in Phase 3.4.
+  escalations:
+    critical_asset: true
+    brute_force_then_success: true

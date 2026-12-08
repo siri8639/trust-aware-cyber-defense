@@ -1,0 +1,45 @@
+# Runtime dependencies for the backend, version 1.0.0 (all seven phases).
+# Target: Python 3.12 (3.11 also resolves). Direct dependencies are pinned exactly.
+# Every package here is used by the code; tests/test_dependencies.py checks this.
+
+# API layer
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+# Not imported directly: FastAPI needs it to parse the login form (OAuth2PasswordRequestForm).
+python-multipart==0.0.34
+
+# Relational database (PostgreSQL is the source of truth)
+sqlalchemy==2.1.10
+alembic==1.20.1
+# Not imported directly: the driver SQLAlchemy loads for postgresql+psycopg URLs.
+psycopg[binary]==3.3.9
+
+# Derived stores: used by the health checks now, by the graph and RAG in Phase 3.8
+neo4j==6.4.1
+chromadb==1.5.9
+
+# Log collection: offline PCAP/PCAPNG reading (pure Python; no capture driver needed)
+scapy==2.8.0
+
+# Threat detection: the rule file (yaml.safe_load only)
+pyyaml==6.0.4
+# Threat detection: ML pipeline (training, calibration, inference) and model artifacts
+scikit-learn==1.9.1
+pandas==3.1.2
+numpy==2.5.5
+joblib==1.6.0
+
+# Threat intelligence: VirusTotal, OTX and NVD clients
+httpx==0.29.0
+
+# Reports: PDF rendering (pure Python)
+fpdf2==2.9.0
+
+# Multi-agent workflow
+langgraph==1.2.25
+
+# Authentication
+pyjwt==2.15.1
+argon2-cffi==25.1.0
